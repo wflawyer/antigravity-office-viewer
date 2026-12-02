@@ -5,6 +5,7 @@ import {
 } from '@modelcontextprotocol/ext-apps'
 import { createTranslator } from './i18n.js'
 import { renderWordDocument } from './renderers/docx-renderer.js'
+import { renderPdfDocument } from './renderers/pdf-renderer.js'
 import { renderPresentationDocument } from './renderers/pptx-renderer.js'
 import { renderSpreadsheetDocument } from './renderers/spreadsheet-renderer.js'
 
@@ -171,6 +172,7 @@ function applyStaticLabels() {
     word: 'filterWord',
     spreadsheet: 'filterSheet',
     presentation: 'filterPpt',
+    pdf: 'filterPdf',
   }
   els.catFilterBar.querySelectorAll('.ov-cat-btn').forEach((btn) => {
     btn.textContent = t(catLabels[btn.dataset.cat] || 'filterAll')
@@ -289,8 +291,9 @@ function updateToolbarForFile(file) {
 
   const isWord = file.category === 'word'
   const isPpt = file.category === 'presentation'
-  els.btnSearch.classList.toggle('hidden', !isWord && !isPpt)
-  els.zoomGroup.classList.toggle('hidden', !isWord && !isPpt)
+  const isPdf = file.category === 'pdf'
+  els.btnSearch.classList.toggle('hidden', !isWord && !isPpt && !isPdf)
+  els.zoomGroup.classList.toggle('hidden', !isWord && !isPpt && !isPdf)
   els.btnStats.classList.remove('hidden')
   els.btnPrint.classList.remove('hidden')
 
@@ -401,6 +404,11 @@ function renderStatsPopover() {
     rows.push(['Images / 图片数', stats.images])
     rows.push(['Notes / 含备注页', stats.notesSlides])
     rows.push(['Chars / 总字符', stats.charsNoSpace])
+  } else if (file.category === 'pdf') {
+    rows.push(['Pages / 页数', stats.pages])
+    if (stats.title) rows.push(['Title / 标题', stats.title])
+    if (stats.author) rows.push(['Author / 作者', stats.author])
+    if (stats.creator) rows.push(['Creator / 生成器', stats.creator])
   }
   if (Number.isFinite(file.size)) {
     rows.push(['Size / 大小', formatSize(file.size)])
@@ -434,7 +442,10 @@ function getSearchScopeContainer() {
   if (!els.richStage.classList.contains('hidden')) {
     return {
       root: els.richStage,
-      scroll: els.richStage.querySelector('.ov-ppt-stage') || els.richStage,
+      scroll:
+        els.richStage.querySelector('.ov-pdf-stage') ||
+        els.richStage.querySelector('.ov-ppt-stage') ||
+        els.richStage,
     }
   }
   return null
@@ -575,6 +586,18 @@ async function renderBufferByMeta(buffer, meta) {
         hostEl: els.richStage,
         t,
       })
+    } else if (cat === 'pdf') {
+      els.wordScroll.classList.add('hidden')
+      els.richStage.classList.remove('hidden')
+      renderer = await renderPdfDocument({
+        buffer,
+        hostEl: els.richStage,
+        t,
+        onCopyText: copyText,
+        onZoomLabel: (label) => {
+          els.btnZoomFit.textContent = label
+        },
+      })
     } else {
       throw new Error(`Unsupported category: ${cat}`)
     }
@@ -651,6 +674,7 @@ function renderShortcutChips(container, shortcuts, onPickDir) {
 function categoryIcon(cat) {
   if (cat === 'spreadsheet') return '📊'
   if (cat === 'presentation') return '📽️'
+  if (cat === 'pdf') return '📕'
   return '📄'
 }
 
@@ -750,7 +774,7 @@ async function refreshState() {
 async function handlePathOrDirInput(raw) {
   const val = (raw || '').trim()
   if (!val) return
-  if (/\.(docx|doc|xlsx|xls|csv|tsv|pptx|ppt)$/i.test(val.replace(/['"]/g, ''))) {
+  if (/\.(docx|doc|xlsx|xls|csv|tsv|pptx|ppt|pdf)$/i.test(val.replace(/['"]/g, ''))) {
     await openServerFile(val)
   } else {
     await loadDirectory(val)
@@ -781,14 +805,20 @@ async function triggerPickFile() {
 
 async function openLocalDropFile(file) {
   if (!file) return
-  const m = file.name.toLowerCase().match(/\.(docx|xlsx|csv|tsv|pptx)$/)
+  const m = file.name.toLowerCase().match(/\.(docx|xlsx|csv|tsv|pptx|pdf)$/)
   if (!m) {
     showToast(t('unsupportedDropToast'))
     return
   }
   const ext = `.${m[1]}`
   const category =
-    ext === '.docx' ? 'word' : ext === '.pptx' ? 'presentation' : 'spreadsheet'
+    ext === '.docx'
+      ? 'word'
+      : ext === '.pptx'
+        ? 'presentation'
+        : ext === '.pdf'
+          ? 'pdf'
+          : 'spreadsheet'
   const buf = await file.arrayBuffer()
   await renderBufferByMeta(buf, {
     name: file.name,
@@ -830,6 +860,11 @@ els.btnZoomIn.addEventListener('click', () => {
     state.activeRenderer.setZoomPct(state.pptZoomPct)
     return
   }
+  if (state.currentFile?.category === 'pdf' && state.activeRenderer?.setPdfScale) {
+    const cur = state.activeRenderer.getPdfScaleState()
+    state.activeRenderer.setPdfScale(false, cur.scale + 0.15)
+    return
+  }
   state.fitMode = false
   state.scale = Math.min(2.2, Number((state.scale + 0.12).toFixed(2)))
   updateWordScaleLayout()
@@ -842,6 +877,11 @@ els.btnZoomOut.addEventListener('click', () => {
     state.activeRenderer.setZoomPct(state.pptZoomPct)
     return
   }
+  if (state.currentFile?.category === 'pdf' && state.activeRenderer?.setPdfScale) {
+    const cur = state.activeRenderer.getPdfScaleState()
+    state.activeRenderer.setPdfScale(false, cur.scale - 0.15)
+    return
+  }
   state.fitMode = false
   state.scale = Math.max(0.35, Number((state.scale - 0.12).toFixed(2)))
   updateWordScaleLayout()
@@ -852,6 +892,10 @@ els.btnZoomFit.addEventListener('click', () => {
     state.pptZoomPct = 100
     els.btnZoomFit.textContent = '100%'
     state.activeRenderer.setZoomPct(100)
+    return
+  }
+  if (state.currentFile?.category === 'pdf' && state.activeRenderer?.setPdfScale) {
+    state.activeRenderer.setPdfScale(true)
     return
   }
   state.fitMode = true

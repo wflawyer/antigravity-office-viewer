@@ -3,10 +3,16 @@ import { existsSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath } from 'node:url'
+import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf.mjs'
+import * as pdfjsWorker from 'pdfjs-dist/legacy/build/pdf.worker.mjs'
 import { parsePptxBuffer } from '../ui/parsers/pptx-parser.js'
 import { parseDelimitedText, parseXlsxBuffer } from '../ui/parsers/xlsx-parser.js'
 import { findAll, getText, parseXml } from '../ui/parsers/xml-lite.js'
-import { createSamplePptxBuffer, createSampleXlsxBuffer } from './fixtures.mjs'
+import { createSamplePdfBuffer, createSamplePptxBuffer, createSampleXlsxBuffer } from './fixtures.mjs'
+
+if (typeof globalThis.pdfjsWorker === 'undefined') {
+  globalThis.pdfjsWorker = pdfjsWorker
+}
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 
@@ -71,6 +77,23 @@ test('parsePptxBuffer parses aspect ratio, slides, titles, tables, and speaker n
   assert.deepEqual(tbl.rows[1], ['完成率', '98%'])
 })
 
+test('pdfjs-dist inline worker parses PDF offline with isEvalSupported=false', async () => {
+  const pdfBuf = createSamplePdfBuffer('Hello Antigravity PDF Viewer')
+  const loadingTask = pdfjsLib.getDocument({
+    data: new Uint8Array(pdfBuf),
+    useSystemFonts: true,
+    isEvalSupported: false,
+    verbosity: 0,
+  })
+  const doc = await loadingTask.promise
+  assert.equal(doc.numPages, 1)
+  const page = await doc.getPage(1)
+  const content = await page.getTextContent()
+  const extracted = content.items.map((it) => it.str).join(' ')
+  assert.ok(extracted.includes('Hello Antigravity PDF Viewer'))
+  await loadingTask.destroy()
+})
+
 test('dist/office-viewer.html exists, is offline-clean, under 10 MiB, and valid JS', () => {
   const distPath = join(ROOT, 'dist', 'office-viewer.html')
   assert.ok(existsSync(distPath), 'dist/office-viewer.html must exist')
@@ -79,7 +102,8 @@ test('dist/office-viewer.html exists, is offline-clean, under 10 MiB, and valid 
   const html = readFileSync(distPath, 'utf8')
   assert.equal(/<script[^>]+src\s*=\s*["']https?:/i.test(html), false)
   assert.equal(/<link[^>]+href\s*=\s*["']https?:/i.test(html), false)
-  const m = html.match(/<script>([\s\S]*)<\/script>/)
-  assert.ok(m && m[1], 'Inline script must exist')
-  new Function(m[1])
+  const sStart = html.lastIndexOf('<script>')
+  const sEnd = html.lastIndexOf('</script>')
+  assert.ok(sStart >= 0 && sEnd > sStart, 'Inline script must exist')
+  new Function(html.slice(sStart + 8, sEnd))
 })

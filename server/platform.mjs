@@ -129,7 +129,7 @@ export async function revealInFileManager(absPath) {
 export async function pickOfficeFile() {
   if (process.platform === 'darwin') {
     const script =
-      'POSIX path of (choose file of type {"org.openxmlformats.wordprocessingml.document", "com.microsoft.word.doc", "org.openxmlformats.spreadsheetml.sheet", "com.microsoft.excel.xls", "public.comma-separated-values-text", "public.tab-separated-values-text", "org.openxmlformats.presentationml.presentation", "com.microsoft.powerpoint.ppt"} with prompt "Select an Office document to preview")'
+      'POSIX path of (choose file of type {"org.openxmlformats.wordprocessingml.document", "com.microsoft.word.doc", "org.openxmlformats.spreadsheetml.sheet", "com.microsoft.excel.xls", "public.comma-separated-values-text", "public.tab-separated-values-text", "org.openxmlformats.presentationml.presentation", "com.microsoft.powerpoint.ppt", "com.adobe.pdf"} with prompt "Select an Office or PDF document to preview")'
     try {
       const { stdout } = await execFileAsync('/usr/bin/osascript', ['-e', script], { timeout: 120000 })
       const picked = stdout.trim()
@@ -147,7 +147,7 @@ export async function pickOfficeFile() {
     const psScript = [
       'Add-Type -AssemblyName System.Windows.Forms',
       '$dlg = New-Object System.Windows.Forms.OpenFileDialog',
-      '$dlg.Filter = "Office Files (*.docx;*.doc;*.xlsx;*.xls;*.csv;*.tsv;*.pptx;*.ppt)|*.docx;*.doc;*.xlsx;*.xls;*.csv;*.tsv;*.pptx;*.ppt|All Files (*.*)|*.*"',
+      '$dlg.Filter = "Office & PDF Files (*.docx;*.doc;*.xlsx;*.xls;*.csv;*.tsv;*.pptx;*.ppt;*.pdf)|*.docx;*.doc;*.xlsx;*.xls;*.csv;*.tsv;*.pptx;*.ppt;*.pdf|All Files (*.*)|*.*"',
       'if ($dlg.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) { Write-Output $dlg.FileName }',
     ].join('; ')
     const { stdout } = await execFileAsync('powershell.exe', ['-NoProfile', '-STA', '-Command', psScript], {
@@ -163,8 +163,8 @@ export async function pickOfficeFile() {
     try {
       const { stdout } = await execFileAsync(zenity, [
         '--file-selection',
-        '--title=Select an Office document',
-        '--file-filter=Office files | *.docx *.doc *.xlsx *.xls *.csv *.tsv *.pptx *.ppt',
+        '--title=Select an Office or PDF document',
+        '--file-filter=Office & PDF files | *.docx *.doc *.xlsx *.xls *.csv *.tsv *.pptx *.ppt *.pdf',
       ])
       const picked = stdout.trim()
       return picked ? { cancelled: false, path: picked } : { cancelled: true }
@@ -180,7 +180,7 @@ export async function pickOfficeFile() {
       const { stdout } = await execFileAsync(kdialog, [
         '--getopenfilename',
         '.',
-        '*.docx *.doc *.xlsx *.xls *.csv *.tsv *.pptx *.ppt|Office Files',
+        '*.docx *.doc *.xlsx *.xls *.csv *.tsv *.pptx *.ppt *.pdf|Office & PDF Files',
       ])
       const picked = stdout.trim()
       return picked ? { cancelled: false, path: picked } : { cancelled: true }

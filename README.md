@@ -2,18 +2,19 @@
 
 [English](./README.en.md) | 简体中文
 
-一个纯本地、离线运行、零第三方服务端依赖的 **Antigravity MCP App 插件**，补齐 Antigravity 桌面端（App）侧边栏无法直接预览 Office 文档的缺失功能。
+一个纯本地、离线运行、零第三方服务端依赖的 **Antigravity MCP App 插件**，补齐 Antigravity 桌面端（App）侧边栏无法直接预览 Office 与 PDF 文档的缺失功能。
 
-支持在右侧边栏直接渲染 **Word（`.docx` / `.doc`）**、**Excel（`.xlsx` / `.xls` / `.csv` / `.tsv`）** 与 **PowerPoint（`.pptx` / `.ppt`）**，不上传任何云端数据、不修改原始文件。
+支持在右侧边栏直接渲染 **Word（`.docx` / `.doc`）**、**Excel（`.xlsx` / `.xls` / `.csv` / `.tsv`）**、**PowerPoint（`.pptx` / `.ppt`）** 与 **PDF（`.pdf`）**，不上传任何云端数据、不修改原始文件。
 
 ---
 
 ## 核心特性
 
-- **三大套件一站式预览**
+- **四大格式一站式预览**
   - **Word（`.docx` / `.doc`）**：还原段落、标题、表格、页眉页脚与图片；内置中文公文/法律常用字体别名映射（仿宋、楷体、宋体、黑体等）；自动提取可折叠章节大纲并统计字数/页数。
   - **Excel & 表格（`.xlsx` / `.xls` / `.csv` / `.tsv`）**：多工作表标签切换、支持合并单元格、点击列头升/降序排序、关键词筛选、行号冻结、数字右对齐以及一键**导出 CSV** / **复制表格**。
   - **PowerPoint（`.pptx` / `.ppt`）**：支持**单页演示模式**（`←` / `→` 键盘翻页）与**连续滚动模式**切换，完整渲染文本框、形状颜色、内嵌图片、表格以及可折叠**演讲者备注（Speaker Notes）**。
+  - **PDF（`.pdf`）**：纯离线内联 PDF.js 渲染，支持**连续滚动 / 单页阅读**、可视区懒加载、**书签大纲解析**、**90° 页面旋转**、页内搜索高亮、**划词复制与「引用到对话」**。
 - **跨平台支持（macOS / Windows / Linux）**
   - 原生封装外部程序打开（`open` / `start` / `xdg-open`）、文件管理器定位与系统文件选择框。
   - 旧版二进制格式（`.doc` / `.xls` / `.ppt`）在系统临时缓存区自动只读转码预览（macOS `.doc` 优先使用内置 `textutil`，其余格式及 Windows / Linux 自动探测本机 LibreOffice）。
@@ -34,6 +35,7 @@
 | **Word** | `.docx` | `.doc`（macOS `textutil` 或 LibreOffice） |
 | **Excel / 表格** | `.xlsx`、`.csv`、`.tsv` | `.xls`（LibreOffice） |
 | **PowerPoint** | `.pptx` | `.ppt`（LibreOffice） |
+| **PDF** | `.pdf` | — |
 
 > 注：如果本机未安装 LibreOffice 且预览 `.xls` / `.ppt`，插件会提示说明并提供一键「外部打开」按钮调用本机默认办公软件。
 
@@ -63,8 +65,8 @@ node scripts/install-local.mjs --copy
 
 ## 使用方法
 
-1. **从侧边栏随时打开**：点击 Antigravity 右侧边栏顶部 **`+`** → 选择 **「Office 预览」**（或左侧导航栏入口），即可浏览快捷目录、查看最近文档，或直接把 `.docx`/`.xlsx`/`.csv`/`.pptx` 文件拖入窗口预览。
-2. **在对话中让 AI 打开**：直接对 AI 说「在侧边栏预览这份 Word / Excel / PPT 文件」，AI 会自动调用 `preview_office` 在右侧边栏呈现。
+1. **从侧边栏随时打开**：点击 Antigravity 右侧边栏顶部 **`+`** → 选择 **「Office 预览」**（或左侧导航栏入口），即可浏览快捷目录、查看最近文档，或直接把 `.docx`/`.xlsx`/`.csv`/`.pptx`/`.pdf` 文件拖入窗口预览。
+2. **在对话中让 AI 打开**：直接对 AI 说「在侧边栏预览这份 Word / Excel / PPT / PDF 文件」，AI 会自动调用 `preview_office` 在右侧边栏呈现。
 
 ---
 

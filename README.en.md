@@ -2,18 +2,19 @@
 
 English | [简体中文](./README.md)
 
-A local-first, offline, zero-runtime-dependency **Antigravity MCP App plugin** that brings full Office document preview directly into the Antigravity side pane.
+A local-first, offline, zero-runtime-dependency **Antigravity MCP App plugin** that brings full Office & PDF document preview directly into the Antigravity side pane.
 
-Preview **Word (`.docx` / `.doc`)**, **Excel & Spreadsheets (`.xlsx` / `.xls` / `.csv` / `.tsv`)**, and **PowerPoint (`.pptx` / `.ppt`)** offline with zero cloud uploads and strictly read-only access to your files.
+Preview **Word (`.docx` / `.doc`)**, **Excel & Spreadsheets (`.xlsx` / `.xls` / `.csv` / `.tsv`)**, **PowerPoint (`.pptx` / `.ppt`)**, and **PDF (`.pdf`)** offline with zero cloud uploads and strictly read-only access to your files.
 
 ---
 
 ## Key Features
 
-- **All-in-One Office Suite Rendering**
+- **All-in-One Office & PDF Rendering**
   - **Word (`.docx` / `.doc`)**: Rich layout fidelity (headings, tables, headers/footers, embedded images), collapsible document outline, word/page stats, and cross-platform CJK font fallbacks.
   - **Excel & Spreadsheets (`.xlsx` / `.xls` / `.csv` / `.tsv`)**: Multi-sheet tabs, merged cells (`rowspan`/`colspan`), column sorting, live row filtering, numeric alignment, copy table, and one-click CSV export.
   - **PowerPoint (`.pptx` / `.ppt`)**: Toggle between **Slide Deck mode** (`←` / `→` keyboard navigation) and **Continuous Scroll mode**, rendering shapes, colors, embedded images, tables, and collapsible **Speaker Notes**.
+  - **PDF (`.pdf`)**: Inline offline PDF.js rendering (no external workers), **Continuous / Single-Page** modes, lazy viewport rendering, **bookmark outline**, **90° rotation**, in-document search, and **text selection + Cite-to-Chat**.
 - **Cross-Platform (macOS / Windows / Linux)**
   - Native external open (`open` / `start` / `xdg-open`), reveal in file manager, and OS file picker dialog.
   - Legacy binary formats (`.doc` / `.xls` / `.ppt`) are converted read-only into an OS temp cache via macOS `textutil` or LibreOffice (`soffice`).
@@ -34,6 +35,7 @@ Preview **Word (`.docx` / `.doc`)**, **Excel & Spreadsheets (`.xlsx` / `.xls` / 
 | **Word** | `.docx` | `.doc` (macOS `textutil` or LibreOffice) |
 | **Spreadsheet** | `.xlsx`, `.csv`, `.tsv` | `.xls` (LibreOffice) |
 | **Presentation** | `.pptx` | `.ppt` (LibreOffice) |
+| **PDF** | `.pdf` | — |
 
 ---
 
@@ -57,8 +59,8 @@ Antigravity discovers the plugin automatically under `~/.gemini/config/plugins/o
 
 ## Usage
 
-1. **Open from Side Pane**: Click **`+`** in the Antigravity side pane and choose **Office 预览** (or drag & drop `.docx` / `.xlsx` / `.csv` / `.tsv` / `.pptx` directly into the panel).
-2. **Ask the Agent**: Say *"Preview this Word/Excel/PPT file in the side pane"* — the agent calls `preview_office` automatically.
+1. **Open from Side Pane**: Click **`+`** in the Antigravity side pane and choose **Office 预览** (or drag & drop `.docx` / `.xlsx` / `.csv` / `.tsv` / `.pptx` / `.pdf` directly into the panel).
+2. **Ask the Agent**: Say *"Preview this Word/Excel/PPT/PDF file in the side pane"* — the agent calls `preview_office` automatically.
 
 ---
 

@@ -109,14 +109,14 @@ export const TOOL_DEFINITIONS = [
     name: 'preview_office',
     title: 'Office 预览',
     description:
-      '在 Antigravity 右侧边栏离线预览本地 Word（.docx/.doc）、Excel（.xlsx/.xls/.csv/.tsv）和 PowerPoint（.pptx/.ppt）文档。传入 path 直接打开预览，或传入 dir / 空参浏览目录。',
+      '在 Antigravity 右侧边栏离线预览本地 Word（.docx/.doc）、Excel（.xlsx/.xls/.csv/.tsv）、PowerPoint（.pptx/.ppt）与 PDF（.pdf）文档。传入 path 直接打开预览，或传入 dir / 空参浏览目录。',
     inputSchema: {
       type: 'object',
       additionalProperties: false,
       properties: {
         path: {
           type: 'string',
-          description: '可选：本地 Office 文档绝对路径（支持 file:// URI 或 ~/ 路径）',
+          description: '可选：本地 Office 或 PDF 文档绝对路径（支持 file:// URI 或 ~/ 路径）',
         },
         dir: {
           type: 'string',
@@ -159,7 +159,7 @@ export const TOOL_DEFINITIONS = [
         dir: { type: 'string' },
         query: { type: 'string' },
         recursive: { type: 'boolean' },
-        category: { type: 'string', enum: ['all', 'word', 'spreadsheet', 'presentation'] },
+        category: { type: 'string', enum: ['all', 'word', 'spreadsheet', 'presentation', 'pdf'] },
       },
     },
     _meta: { ui: { visibility: ['app'] } },

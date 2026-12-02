@@ -5,7 +5,12 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
 import { fileURLToPath, pathToFileURL } from 'node:url'
-import { createSampleDocxBuffer, createSamplePptxBuffer, createSampleXlsxBuffer } from './fixtures.mjs'
+import {
+  createSampleDocxBuffer,
+  createSamplePdfBuffer,
+  createSamplePptxBuffer,
+  createSampleXlsxBuffer,
+} from './fixtures.mjs'
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url))
 const SERVER_PATH = join(ROOT, 'server', 'mcp-server.mjs')
@@ -63,6 +68,7 @@ test('MCP server full protocol, streaming, directory browsing, and security guar
   const xlsxPath = join(workDir, 'ledger.xlsx')
   const csvPath = join(subDir, 'table.csv')
   const pptxPath = join(subDir, 'deck.pptx')
+  const pdfPath = join(subDir, 'evidence.pdf')
   const lockPath = join(workDir, '~$brief.docx')
   const envPath = join(workDir, '.env')
   const txtPath = join(workDir, 'notes.txt')
@@ -71,6 +77,7 @@ test('MCP server full protocol, streaming, directory browsing, and security guar
   writeFileSync(xlsxPath, await createSampleXlsxBuffer())
   writeFileSync(csvPath, 'colA,colB\n1,2\n', 'utf8')
   writeFileSync(pptxPath, await createSamplePptxBuffer())
+  writeFileSync(pdfPath, createSamplePdfBuffer('Hello Antigravity PDF Viewer'))
   writeFileSync(lockPath, 'lock')
   writeFileSync(envPath, 'SECRET=1')
   writeFileSync(txtPath, 'plain text')
@@ -112,11 +119,12 @@ test('MCP server full protocol, streaming, directory browsing, and security guar
     assert.equal(pBrowse.structuredContent.mode, 'browse')
 
     // 5. office_app_open_file across formats & file:// URI + HTTP stream verification
-    for (const [targetPath, expectedCat, expectZip] of [
-      [pathToFileURL(docxPath).href, 'word', true],
-      [xlsxPath, 'spreadsheet', true],
-      [csvPath, 'spreadsheet', false],
-      [pptxPath, 'presentation', true],
+    for (const [targetPath, expectedCat, magicKind] of [
+      [pathToFileURL(docxPath).href, 'word', 'zip'],
+      [xlsxPath, 'spreadsheet', 'zip'],
+      [csvPath, 'spreadsheet', 'csv'],
+      [pptxPath, 'presentation', 'zip'],
+      [pdfPath, 'pdf', 'pdf'],
     ]) {
       const opened = await client.rpc('tools/call', {
         name: 'office_app_open_file',
@@ -128,8 +136,10 @@ test('MCP server full protocol, streaming, directory browsing, and security guar
       const resp = await fetch(fetchUrl)
       assert.equal(resp.status, 200)
       const buf = Buffer.from(await resp.arrayBuffer())
-      if (expectZip) {
+      if (magicKind === 'zip') {
         assert.equal(buf.subarray(0, 4).toString('hex'), '504b0304')
+      } else if (magicKind === 'pdf') {
+        assert.equal(buf.subarray(0, 5).toString('ascii'), '%PDF-')
       } else {
         assert.ok(buf.toString('utf8').includes('colA,colB'))
       }
@@ -154,7 +164,7 @@ test('MCP server full protocol, streaming, directory browsing, and security guar
       name: 'office_app_list_dir',
       arguments: { dir: workDir, recursive: true, category: 'all' },
     })
-    assert.equal(listAll.structuredContent.files.length, 4)
+    assert.equal(listAll.structuredContent.files.length, 5)
 
     const listPpt = await client.rpc('tools/call', {
       name: 'office_app_list_dir',
@@ -163,8 +173,15 @@ test('MCP server full protocol, streaming, directory browsing, and security guar
     assert.equal(listPpt.structuredContent.files.length, 1)
     assert.equal(listPpt.structuredContent.files[0].name, 'deck.pptx')
 
+    const listPdf = await client.rpc('tools/call', {
+      name: 'office_app_list_dir',
+      arguments: { dir: workDir, recursive: true, category: 'pdf' },
+    })
+    assert.equal(listPdf.structuredContent.files.length, 1)
+    assert.equal(listPdf.structuredContent.files[0].name, 'evidence.pdf')
+
     const state = await client.rpc('tools/call', { name: 'office_app_get_state', arguments: {} })
-    assert.equal(state.structuredContent.recent.length, 4)
+    assert.equal(state.structuredContent.recent.length, 5)
   } finally {
     client.close()
     rmSync(workDir, { recursive: true, force: true })

@@ -62,6 +62,12 @@ export const OFFICE_FORMAT_TABLE = Object.freeze({
     legacy: true,
     targetExt: '.pptx',
   },
+  '.pdf': {
+    category: 'pdf',
+    mime: 'application/pdf',
+    legacy: false,
+    targetExt: '.pdf',
+  },
 })
 
 const SKIP_DIRS = new Set([
@@ -164,7 +170,7 @@ export function validateOfficeFile(rawPath) {
   const fmt = getOfficeFormat(name)
   if (!fmt) {
     const ext = extname(name).toLowerCase()
-    throw new Error(`Unsupported file type (${ext || 'no extension'}). Supported: .docx, .doc, .xlsx, .xls, .csv, .tsv, .pptx, .ppt`)
+    throw new Error(`Unsupported file type (${ext || 'no extension'}). Supported: .docx, .doc, .xlsx, .xls, .csv, .tsv, .pptx, .ppt, .pdf`)
   }
   return {
     realPath,

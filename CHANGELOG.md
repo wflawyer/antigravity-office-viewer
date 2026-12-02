@@ -2,6 +2,13 @@
 
 All notable changes to `antigravity-office-viewer` are documented in this file.
 
+## [1.1.0] - 2026-12-02
+
+### Added
+- **Offline PDF Reader (`.pdf`)** powered by inline `pdfjs-dist` (zero external network/worker requests, `isEvalSupported: false`).
+- PDF capabilities: continuous scroll & single-page modes (`←`/`→`), lazy viewport rendering, bookmark outline parsing, 90° page rotation, zoom-to-width, selectable text layer, in-document search (`⌘F`/`Ctrl+F`), copy text, print, and Cite-to-Chat.
+- PDF category filter in directory browser, drag & drop `.pdf` support, and cross-platform native file picker filter updates.
+
 ## [1.0.0] - 2026-12-02
 
 ### Added
