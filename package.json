@@ -6,7 +6,7 @@
   "description": "Cross-platform offline Office & PDF document viewer (Word, Excel, PowerPoint, CSV, PDF) MCP App plugin for Antigravity.",
   "license": "MIT",
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=22.0.0"
   },
   "keywords": [
     "antigravity",
