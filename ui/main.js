@@ -453,7 +453,7 @@ function getSearchScopeContainer() {
 
 function runSearch(query) {
   clearSearchHighlights()
-  const q = (query || '').trim()
+  const q = (query || '').trim().replace(/[\u2E80-\u2FDF]/g, (ch) => ch.normalize('NFKC'))
   const scope = getSearchScopeContainer()
   if (!q || !scope) return
   const qLower = q.toLowerCase()

@@ -36,6 +36,10 @@ async function resolveOutlineItems(pdf, outlineNodes, level = 1, out = [], onSel
   return out
 }
 
+export function normalizePdfText(str) {
+  return String(str || '').replace(/[\u2E80-\u2FDF]/g, (ch) => ch.normalize('NFKC'))
+}
+
 function buildTextLayer(textContent, viewport, layerEl) {
   layerEl.innerHTML = ''
   if (!textContent?.items) return
@@ -47,7 +51,7 @@ function buildTextLayer(textContent, viewport, layerEl) {
     const angle = Math.atan2(tx[1], tx[0])
 
     const span = document.createElement('span')
-    span.textContent = item.str
+    span.textContent = normalizePdfText(item.str)
     span.style.left = `${tx[4]}px`
     span.style.top = `${tx[5] - fontHeight * 0.85}px`
     span.style.fontSize = `${fontHeight}px`
@@ -355,7 +359,7 @@ export async function renderPdfDocument({ buffer, hostEl, t, onCopyText, onZoomL
     for (let i = 1; i <= numPages; i++) {
       const page = await pdf.getPage(i)
       const content = await page.getTextContent()
-      const str = content.items.map((it) => it.str).join(' ').replace(/\s+/g, ' ').trim()
+      const str = content.items.map((it) => normalizePdfText(it.str)).join(' ').replace(/\s+/g, ' ').trim()
       if (str) parts.push(`--- Page ${i} ---\n${str}`)
     }
     return parts.join('\n\n')
